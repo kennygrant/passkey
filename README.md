@@ -235,7 +235,7 @@ An app serving more than one domain can instead call `passkey.New` once per doma
 
 ## Acknowledgements
 
-This code is a very cut-down version of go-webauthn with only the parts which are absolutely required for a simple web service kept, and all outside dependencies removed. It is a lot smaller, about 800 lines vs
+This code is a very cut-down version of go-webauthn with only the parts which are absolutely required for a simple web service kept, and all outside dependencies removed. It is a lot smaller, about 1 KLOC vs 12 KLOC, with zero dependencies.
 
 I'd like to thank:
 - [go-webauthn](https://github.com/go-webauthn/webauthn) - the inspiration for this project
