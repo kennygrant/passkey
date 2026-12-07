@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passkeys Demo</title>
+  <style>
+    :root {
+      --ink: #1e1b4b;
+      --muted: #6b7280;
+      --violet: #7c3aed;
+      --indigo: #4338ca;
+      --error: #be123c;
+      --success: #047857;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(236, 72, 153, 0.45), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(34, 211, 238, 0.4), transparent 45%),
+        linear-gradient(160deg, #312e81 0%, #6d28d9 50%, #0e7490 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1rem 8rem;
+      overflow-x: hidden;
+    }
+
+    /* Waves along the bottom of the page */
+    .waves {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 45vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 24rem;
+      text-align: center;
+    }
+
+    .logo {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 1.25rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08));
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 10px 30px rgba(30, 27, 75, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(6px);
+    }
+
+    h1 {
+      margin: 0 0 0.4rem;
+      color: #fff;
+      font-size: 2.4rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 12px rgba(30, 27, 75, 0.35);
+    }
+
+    .tagline {
+      margin: 0 0 2rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 25px 50px -12px rgba(30, 27, 75, 0.55);
+    }
+
+    .stack { display: grid; gap: 0.75rem; }
+
+    button, input { font: inherit; }
+
+    button {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+
+    .primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--violet), var(--indigo));
+      box-shadow: 0 8px 20px -6px rgba(109, 40, 217, 0.6);
+    }
+    .primary:hover { box-shadow: 0 10px 24px -6px rgba(109, 40, 217, 0.8); }
+
+    .secondary {
+      color: var(--indigo);
+      background: #eef2ff;
+    }
+    .secondary:hover { background: #e0e7ff; }
+
+    .link {
+      width: auto;
+      padding: 0.25rem;
+      color: var(--muted);
+      background: none;
+      font-weight: 500;
+    }
+    .link:hover { color: var(--ink); }
+
+    label {
+      display: block;
+      text-align: left;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);
+    }
+
+    .welcome { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 700; }
+    .detail { margin: 0 0 1.25rem; color: var(--muted); }
+
+    #message { min-height: 1.5em; margin: 1rem 0 0; font-size: 0.95rem; }
+    #message:empty { display: none; }
+    #message.error { color: var(--error); }
+    #message.success { color: var(--success); }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <svg class="waves" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="waveA" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#f472b6" stop-opacity="0.35"/>
+        <stop offset="1" stop-color="#22d3ee" stop-opacity="0.35"/>
+      </linearGradient>
+      <linearGradient id="waveB" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.08"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0.18"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#waveA)" d="M0 180 C 240 100, 480 260, 720 190 S 1200 90, 1440 170 L 1440 400 L 0 400 Z"/>
+    <path fill="url(#waveB)" d="M0 260 C 300 200, 520 330, 820 270 S 1260 200, 1440 250 L 1440 400 L 0 400 Z"/>
+    <path fill="#1e1b4b" fill-opacity="0.25" d="M0 330 C 360 290, 640 380, 960 330 S 1320 300, 1440 320 L 1440 400 L 0 400 Z"/>
+  </svg>
+
+  <main>
+    <div class="logo" aria-hidden="true">
+      <svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17.5 4.5a18 18 0 0 1 13 0"/>
+        <path d="M9 17A18.5 18.5 0 0 1 29.5 10.17"/>
+        <path d="M34 12.27A18.5 18.5 0 0 1 39 17"/>
+        <path d="M12.5 37.5C11.8 36.1 11.3 34.6 10.9 33"/>
+        <path d="M10.5 28a13.5 13.5 0 0 1 27 0c0 4.6-2.5 8.4-6.5 9.4"/>
+        <path d="M19.5 41c-2.6-3.2-4-7.6-4-13a8.5 8.5 0 0 1 17 0c0 2.5-1.6 4.2-3.8 4.2S25 30.5 25 28a2.25 2.25 0 0 0-4.5 0c0 4 2 7.3 5 9"/>
+      </svg>
+    </div>
+
+    <h1>Passkeys Demo</h1>
+    <p class="tagline">Sign up and log in without a password.</p>
+
+    <div class="card">
+      <!-- Choose to log in or register -->
+      <div id="choose" class="stack">
+        <button id="logIn" class="primary">Login</button>
+        <button id="showRegister" class="secondary">Register</button>
+      </div>
+
+      <!-- Register: pick a name, then make a passkey -->
+      <form id="signUp" class="stack" hidden>
+        <div>
+          <label for="name">Pick a name</label>
+          <input id="name" autocomplete="username" required>
+        </div>
+        <button class="primary">Create passkey</button>
+        <button type="button" id="back" class="link">Back</button>
+      </form>
+
+      <!-- Logged in -->
+      <div id="loggedIn" hidden>
+        <p class="welcome">Hello, <span id="user"></span></p>
+        <p class="detail">You have <span id="count"></span>.</p>
+        <div class="stack">
+          <button id="addPasskey" class="secondary">Add another passkey</button>
+          <button id="logOut" class="link">Log out</button>
+        </div>
+      </div>
+
+      <p id="message" role="status"></p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { register, login, signalUser } from "/passkey.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    // show puts a message under the buttons, in red for an error
+    function show(text, kind) {
+      $("message").textContent = text;
+      $("message").className = kind || "";
+    }
+
+    // view shows one of the panels: choose, signUp or loggedIn
+    function view(name) {
+      for (const id of ["choose", "signUp", "loggedIn"]) {
+        $(id).hidden = id !== name;
+      }
+      if (name === "signUp") {
+        $("name").focus();
+      }
+    }
+
+    // refresh asks the server who is logged in, and shows the panel to match
+    async function refresh() {
+      const me = await (await fetch("/me")).json();
+      if (me.name) {
+        const count = me.passkeyIds.length;
+        $("user").textContent = me.name;
+        $("count").textContent = count === 1 ? "1 passkey" : `${count} passkeys`;
+        view("loggedIn");
+        signalUser(me); // Keep the passkeys on this device up to date
+      } else if (!$("choose").hidden || !$("loggedIn").hidden) {
+        view("choose");
+      }
+    }
+
+    // run disables the buttons while a passkey request is open, then shows the result
+    async function run(action, done) {
+      const buttons = document.querySelectorAll("button");
+      buttons.forEach((b) => (b.disabled = true));
+      show("");
+      try {
+        const result = await action();
+        show(done(result), "success");
+      } catch (err) {
+        // Closing the passkey prompt is not worth a red message
+        show(err.name === "NotAllowedError" ? "Cancelled." : err.message, err.name === "NotAllowedError" ? "" : "error");
+      }
+      buttons.forEach((b) => (b.disabled = false));
+      await refresh();
+    }
+
+    $("showRegister").addEventListener("click", () => {
+      show("");
+      view("signUp");
+    });
+    $("back").addEventListener("click", () => {
+      show("");
+      view("choose");
+    });
+    $("signUp").addEventListener("submit", (event) => {
+      event.preventDefault();
+      run(() => register($("name").value), (user) => `Welcome, ${user.name}. Your passkey is ready.`);
+    });
+    $("logIn").addEventListener("click", () => {
+      run(login, (user) => `Welcome back, ${user.name}.`);
+    });
+    $("addPasskey").addEventListener("click", () => {
+      run(() => register(), () => "Passkey added.");
+    });
+    $("logOut").addEventListener("click", () => {
+      run(() => fetch("/logout", { method: "POST" }), () => "Logged out.");
+    });
+
+    if (!window.PublicKeyCredential) {
+      show("This browser does not support passkeys.", "error");
+    }
+    refresh();
+  </script>
+</body>
+</html>
