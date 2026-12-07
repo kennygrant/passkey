@@ -21,12 +21,14 @@ Only the essentials of the standard are supported:
 go get github.com/kennygrant/passkey
 ```
 
-It needs Go 1.25 or later, and nothing outside the standard library.
+It needs Go 1.25 or later  and has no dependencies.
 
 
 # Example
 
-The [example](example) folder holds a minimal site which signs up and logs in users with passkeys, keeping everything in memory, with no other dependencies. When it stops, it forgets every user and passkey. A passkey made in an earlier run stays on your device, but it won't log in, because the server no longer knows it. In browsers which support it, the page then asks the device to forget that passkey; otherwise, delete it from your device or password manager.
+The [example](example) folder holds a minimal site which signs up and logs in users with passkeys. When it stops, it forgets every user and passkey as they are held only in memory. A passkey made in an earlier run stays on your device, but it won't log in, because the server no longer knows it. In browsers which support it, the page then asks the device to forget that passkey; otherwise, delete it from your device or password manager to retry.
+
+![The example site, logged in with a passkey](example/demo.jpg)
 
 A real app stores its users in its database, along with a `passkey.Credential` for each of their passkeys. That holds the passkey's ID and public key, never the private key, which stays on the device.
 
@@ -235,7 +237,7 @@ An app serving more than one domain can instead call `passkey.New` once per doma
 
 ## Acknowledgements
 
-This code is a very cut-down version of go-webauthn with only the parts which are absolutely required for a simple web service kept, and all outside dependencies removed. It is a lot smaller, about 1 KLOC vs 12 KLOC, with zero dependencies.
+This code is a very cut-down version of go-webauthn with only the parts which are absolutely required for a simple web service kept, and all outside dependencies removed. This library is a lot smaller: about 1 KLOC vs 12 KLOC, with zero dependencies outside the standard library.
 
 I'd like to thank:
 - [go-webauthn](https://github.com/go-webauthn/webauthn) - the inspiration for this project
