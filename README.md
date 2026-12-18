@@ -41,6 +41,7 @@ Then open http://localhost:8080. Browsers treat localhost as secure, so passkeys
 - [main.go](example/main.go) holds the server and its handlers
 - [passkey.js](example/passkey.js) is a module to copy whole into your own app, which exports `register()`, `login()` and `signalUser()`
 - [index.html](example/index.html) is the page which calls them
+- The session cookie is set to `Secure`, so the demo may break in Safari on localhost, as Safari may not accept Secure cookies over http.
 
 
 # Usage

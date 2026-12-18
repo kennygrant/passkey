@@ -268,7 +268,7 @@ func (s *Server) Logout(w http.ResponseWriter, r *http.Request) {
 
 // session returns the session for the browser, starting one if it has none
 func (s *Server) session(w http.ResponseWriter, r *http.Request) *Session {
-	cookie, err := r.Cookie("session")
+	cookie, err := r.Cookie("__Host-session-passkeys-demo")
 	if err == nil {
 		session := s.sessions[cookie.Value]
 		if session != nil {
@@ -279,12 +279,16 @@ func (s *Server) session(w http.ResponseWriter, r *http.Request) *Session {
 	id := fmt.Sprintf("%x", randomBytes(32))
 	session := &Session{}
 	s.sessions[id] = session
+	// The cookie is set to Secure, so the demo may break in Safari on localhost,
+	// as Safari does not accept Secure cookies over http
 	http.SetCookie(w, &http.Cookie{
-		Name:     "session",
+		Name:     "__Host-session-passkeys-demo",
 		Value:    id,
 		Path:     "/",
+		MaxAge:   30 * 24 * 60 * 60, // 30 days
+		Secure:   true,
 		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
+		SameSite: http.SameSiteStrictMode,
 	})
 	return session
 }
