@@ -26,6 +26,23 @@ var files embed.FS
 // rpID is the domain passkeys are bound to
 const rpID = "localhost"
 
+// instructions are printed when the server starts, with the address it listens on
+const instructions = `Passkey example listening on %[1]s
+
+To try it:
+  1. Open %[1]s in Chrome or Firefox (Safari may not keep the session cookie on localhost)
+  2. Click Register, pick a name, and create a passkey when your device asks
+  3. Click Log out, then Login, and choose that passkey
+  4. Once logged in, click Add another passkey to make a second one
+
+Users and passkeys are held in memory, and are forgotten when the server stops.
+A passkey made in an earlier run stays on your device but won't log in.
+Delete it from your device or password manager to use the same name again.
+
+Press Ctrl+C to stop.
+
+`
+
 // errUnknownPasskey is returned at login when no user holds the passkey, so the page can ask the device to forget it
 var errUnknownPasskey = errors.New("no user with that handle")
 
@@ -70,7 +87,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	log.Printf("Listening on %s", origin)
+	fmt.Printf(instructions, origin)
 	log.Fatal(http.ListenAndServe(fmt.Sprintf("localhost:%d", *port), NewServer().Routes()))
 }
 
